@@ -51,7 +51,9 @@ end
 
 Menu -> Biblioteca : 10: ReservaAtivaMaisAntiga(livro)
 Biblioteca --> Menu : reserva ou nulo
-Menu --> Bibliotecario : 11: apresenta a reserva mais antiga, se houver
+opt ha reserva ativa para o livro
+  Menu --> Bibliotecario : 11: apresenta a reserva mais antiga
+end
 Menu --> Bibliotecario : 12: informa que a devolucao foi registrada
 
 note over Biblioteca : Fluxos A1, A3 e A4 omitidos: ver relatorio
