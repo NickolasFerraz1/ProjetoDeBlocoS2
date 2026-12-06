@@ -1,0 +1,28 @@
+@startuml comunicacao-uc03
+title UC03 - Realizar reserva (diagrama de comunicacao)
+skinparam dpi 150
+skinparam nodesep 70
+skinparam ranksep 70
+
+object "Membro (ator)" as Ator <<ator>>
+object "Menu" as Menu <<boundary>>
+object "biblioteca : Biblioteca" as Biblioteca
+object "membro : Membro" as MembroObj
+object "livro : Livro" as Livro
+object "reserva : Reserva" as Reserva
+
+Ator --> Menu : 1: seleciona "Realizar reserva"\n3: informa a matricula\n6: informa o livro desejado\n9: confirma a reserva
+Menu --> Ator : 2: solicita a matricula\n5: solicita titulo, autor ou ISBN\n8: exibe os dados do livro\n11: informa que a reserva foi registrada
+Menu --> Biblioteca : 4: BuscarMembro(matricula)\n7: BuscarLivros(termo)\n10: RealizarReserva(matricula, livro, dataReserva)
+Biblioteca --> Menu : 10.5a: throw ReservaNaoPermitidaException (A3)
+Biblioteca --> Biblioteca : 10.1: BuscarMembro(matricula)\n10.4: BuscarReservaAtiva(membro, livro)\n10.5: MembroTemExemplarEmprestado(membro, livro)
+Biblioteca --> MembroObj : 10.2: EhCadastroValido()
+Biblioteca --> Livro : 10.3: PossuiExemplarEmprestado()
+Biblioteca --> Reserva : 10.6: create Reserva(codigo, livro, membro, dataReserva)
+
+note bottom of Reserva
+  10.6 so ocorre se nao houver reserva ativa duplicada
+  nem exemplar do livro emprestado ao membro.
+  Caso contrario: 10.5a (A3). Fluxos A1, A2 e A4 omitidos.
+end note
+@enduml

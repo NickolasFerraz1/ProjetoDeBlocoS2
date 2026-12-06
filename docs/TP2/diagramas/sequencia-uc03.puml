@@ -1,0 +1,48 @@
+@startuml sequencia-uc03
+title UC03 - Realizar reserva (diagrama de sequencia)
+skinparam dpi 150
+hide footbox
+
+actor Membro as Ator
+boundary Menu
+participant "biblioteca : Biblioteca" as Biblioteca
+participant "membro : Membro" as MembroObj
+participant "livro : Livro" as Livro
+participant "reserva : Reserva" as Reserva
+
+' ===== Coleta de dados (interface) =====
+Ator -> Menu : 1: seleciona "Realizar reserva"
+Menu --> Ator : 2: solicita a matricula
+Ator -> Menu : 3: informa a matricula
+Menu -> Biblioteca : 4: BuscarMembro(matricula)
+Biblioteca --> Menu : membro
+Menu --> Ator : 5: solicita titulo, autor ou ISBN
+Ator -> Menu : 6: informa o livro desejado
+Menu -> Biblioteca : 7: BuscarLivros(termo)
+Biblioteca --> Menu : livros
+Menu --> Ator : 8: exibe os dados do livro e pede confirmacao
+Ator -> Menu : 9: confirma a reserva
+
+' ===== Registro (regras e efeitos na Biblioteca, na ordem do UC) =====
+Menu -> Biblioteca : 10: RealizarReserva(matricula, livro, dataReserva)
+activate Biblioteca
+Biblioteca -> Biblioteca : 10.1: BuscarMembro(matricula)
+Biblioteca -> MembroObj : 10.2: EhCadastroValido()
+MembroObj --> Biblioteca : cadastro valido
+Biblioteca -> Livro : 10.3: PossuiExemplarEmprestado()
+Livro --> Biblioteca : ha exemplar emprestado
+Biblioteca -> Biblioteca : 10.4: BuscarReservaAtiva(membro, livro)
+Biblioteca -> Biblioteca : 10.5: MembroTemExemplarEmprestado(membro, livro)
+
+alt principal: sem reserva ativa e sem exemplar emprestado ao membro
+  create Reserva
+  Biblioteca -> Reserva : 10.6: create Reserva(codigo, livro, membro, dataReserva)
+  Biblioteca --> Menu : reserva
+  Menu --> Ator : 11: informa que a reserva foi registrada
+else A3: reserva ativa duplicada ou livro ja emprestado ao membro
+  Biblioteca --> Menu : 10.5a: throw ReservaNaoPermitidaException
+end
+deactivate Biblioteca
+
+note over Biblioteca : Fluxos A1, A2 e A4 omitidos: ver relatorio
+@enduml
