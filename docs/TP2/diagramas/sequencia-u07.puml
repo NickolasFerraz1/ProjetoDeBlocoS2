@@ -54,3 +54,5 @@ deactivate Biblioteca
 
 Menu --> Bibliotecario : 10: informa o prazo de devolucao e o sucesso
 @enduml
+
+note over Biblioteca : Fluxos A1, A3, A4 e A6 (recusas) omitidos: ver relatorio
