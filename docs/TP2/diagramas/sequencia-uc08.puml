@@ -1,0 +1,58 @@
+@startuml sequencia-uc08
+title UC08 - Registrar devolucao (diagrama de sequencia)
+skinparam dpi 150
+hide footbox
+
+actor Bibliotecario as "Bibliotecário"
+boundary Menu
+participant "biblioteca : Biblioteca" as Biblioteca
+participant "exemplar : Exemplar" as Exemplar
+participant "emprestimo : Emprestimo" as Emprestimo
+participant "multa : Multa" as Multa
+participant "Parametros" as Parametros
+
+' ===== Coleta de dados (interface) =====
+Bibliotecario -> Menu : 1: seleciona "Registrar devolucao"
+Bibliotecario -> Menu : 2: informa o codigo de patrimonio
+Menu -> Biblioteca : 3: BuscarExemplar(codigoPatrimonio)
+Biblioteca --> Menu : exemplar
+Menu -> Biblioteca : 4: LocalizarEmprestimoAtivo(exemplar)
+Biblioteca --> Menu : emprestimo
+Menu --> Bibliotecario : 5: apresenta os dados do emprestimo
+Bibliotecario -> Menu : 6: confirma os dados do emprestimo
+
+' ===== Registro (regras e efeitos na Biblioteca, na ordem do UC) =====
+Menu -> Biblioteca : 7: RegistrarDevolucao(codigoPatrimonio, dataDevolucao)
+activate Biblioteca
+Biblioteca -> Biblioteca : 7.1: BuscarExemplar(codigoPatrimonio)
+Biblioteca -> Biblioteca : 7.2: LocalizarEmprestimoAtivo(exemplar)
+Biblioteca -> Emprestimo : 7.3: Encerrar(dataDevolucao)
+Biblioteca -> Exemplar : 7.4: MarcarDisponivel()
+Biblioteca -> Emprestimo : 7.5: CalcularDiasAtraso()
+Emprestimo --> Biblioteca : diasAtraso
+
+alt principal: dias de atraso > 0
+  create Multa
+  Biblioteca -> Multa : 7.6: create Multa(codigo, membro, emprestimo, diasAtraso)
+  Multa -> Multa : 7.6.1: CalcularValor(diasAtraso)
+  Multa -> Parametros : 7.6.1.1: MultaPorDia, TetoMulta
+  Parametros --> Multa : valores
+  Biblioteca --> Menu : multa
+else A2: dentro do prazo (dias de atraso = 0)
+  Biblioteca --> Menu : nulo (sem multa)
+end
+deactivate Biblioteca
+
+opt multa gerada
+  Menu -> Emprestimo : 8: CalcularDiasAtraso()
+  Emprestimo --> Menu : diasAtraso
+  Menu --> Bibliotecario : 9: apresenta os dias de atraso e o valor da multa
+end
+
+Menu -> Biblioteca : 10: ReservaAtivaMaisAntiga(livro)
+Biblioteca --> Menu : reserva ou nulo
+Menu --> Bibliotecario : 11: apresenta a reserva mais antiga, se houver
+Menu --> Bibliotecario : 12: informa que a devolucao foi registrada
+
+note over Biblioteca : Fluxos A1, A3 e A4 omitidos: ver relatorio
+@enduml

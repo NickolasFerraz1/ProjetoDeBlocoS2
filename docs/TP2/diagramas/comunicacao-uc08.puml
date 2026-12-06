@@ -1,0 +1,33 @@
+@startuml comunicacao-uc08
+title UC08 - Registrar devolucao (diagrama de comunicacao)
+skinparam dpi 150
+
+object "Bibliotecário" as Bibliotecario <<ator>>
+object "menu : Menu" as Menu <<boundary>>
+object "biblioteca : Biblioteca" as Biblioteca
+object "exemplar : Exemplar" as Exemplar
+object "emprestimo : Emprestimo" as Emprestimo
+object "multa : Multa" as Multa
+object "Parametros" as Parametros <<utility>>
+
+Bibliotecario --> Menu : 1: seleciona "Registrar devolucao"\n2: informa o codigo de patrimonio\n6: confirma os dados do emprestimo
+Menu --> Bibliotecario : 5: apresenta os dados do emprestimo\n9: apresenta os dias de atraso e o valor da multa\n11: apresenta a reserva mais antiga, se houver\n12: informa que a devolucao foi registrada
+
+Menu --> Biblioteca : 3: BuscarExemplar(codigoPatrimonio)\n4: LocalizarEmprestimoAtivo(exemplar)\n7: RegistrarDevolucao(codigoPatrimonio, dataDevolucao)\n10: ReservaAtivaMaisAntiga(livro)
+Menu --> Emprestimo : [multa gerada] 8: CalcularDiasAtraso()
+
+Biblioteca --> Biblioteca : 7.1: BuscarExemplar(codigoPatrimonio)\n7.2: LocalizarEmprestimoAtivo(exemplar)
+Biblioteca --> Emprestimo : 7.3: Encerrar(dataDevolucao)\n7.5: CalcularDiasAtraso()
+Biblioteca --> Exemplar : 7.4: MarcarDisponivel()
+Biblioteca --> Multa : [dias > 0] 7.6: create Multa(codigo, membro, emprestimo, diasAtraso)
+
+Multa --> Multa : 7.6.1: CalcularValor(diasAtraso)
+Multa --> Parametros : 7.6.1.1: MultaPorDia, TetoMulta
+
+legend right
+  Retornos omitidos (ver diagrama de sequencia).
+  As mensagens 7.6 e filhas so ocorrem se dias de atraso > 0.
+  A2 (dentro do prazo): RegistrarDevolucao retorna nulo e as mensagens 8 e 9 nao ocorrem.
+  Fluxos A1, A3 e A4 omitidos: ver relatorio.
+endlegend
+@enduml
