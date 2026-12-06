@@ -119,6 +119,10 @@ class Parametros <<utility>> {
 
 ' ===== Coordenacao (fachada: regras ficam nas entidades) =====
 class Biblioteca {
+  - proximoCodigoEmprestimo : int
+  - proximoCodigoReserva : int
+  - proximoCodigoMulta : int
+  + Biblioteca()
   == Acervo (UC01, UC02, UC04, UC05, UC11) ==
   + CadastrarLivro(livro : Livro) : void
   + AtualizarLivro(livro : Livro, titulo : string, autor : string, isbn : string) : void
@@ -131,7 +135,7 @@ class Biblioteca {
   + CadastrarMembro(membro : Membro) : void
   + RemoverMembro(membro : Membro) : void
   + BuscarMembro(matricula : string) : Membro
-  + MatriculaJaExiste(matricula : string) : bool
+  - MatriculaJaExiste(matricula : string) : bool
   == Emprestimos e devolucoes (UC07, UC08, UC12) ==
   + RegistrarEmprestimo(matricula : string, codigoPatrimonio : string, dataRetirada : DateTime) : Emprestimo
   + RegistrarDevolucao(codigoPatrimonio : string, dataDevolucao : DateTime) : Multa?
