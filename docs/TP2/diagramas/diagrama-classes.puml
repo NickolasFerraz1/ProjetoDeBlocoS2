@@ -1,0 +1,139 @@
+@startuml diagrama-classes
+' Diagrama de classes (TP2) - Sistema de Gestao de Biblioteca Universitaria
+' Nomes iguais aos do codigo C# (sem acento).
+skinparam classAttributeIconSize 0
+hide empty members
+
+' ===== Enums =====
+enum EstadoConservacao <<enumeration>> {
+  Bom
+  Danificado
+  Indisponivel
+}
+enum Disponibilidade <<enumeration>> {
+  Disponivel
+  Emprestado
+}
+enum SituacaoReserva <<enumeration>> {
+  Ativa
+  Atendida
+  Cancelada
+}
+enum SituacaoMulta <<enumeration>> {
+  Pendente
+  Paga
+}
+
+' ===== Entidades =====
+class Livro {
+  - titulo : string
+  - autor : string
+  - isbn : string
+  + Livro(titulo : string, autor : string, isbn : string)
+  + AdicionarExemplar(codigoPatrimonio : string) : Exemplar
+  + PossuiExemplarEmprestado() : bool
+  + TodosExemplaresDisponiveis() : bool
+}
+
+class Exemplar {
+  - codigoPatrimonio : string
+  - estadoConservacao : EstadoConservacao
+  - disponibilidade : Disponibilidade
+  ~ Exemplar(livro : Livro, codigoPatrimonio : string)
+  + PodeSerEmprestado() : bool
+  + MarcarEmprestado() : void
+  + MarcarDisponivel() : void
+  + AlterarEstado(novoEstado : EstadoConservacao) : void
+}
+
+class Emprestimo {
+  - codigo : int
+  - dataRetirada : DateTime
+  - dataPrevistaDevolucao : DateTime
+  - dataEfetivaDevolucao : DateTime?
+  + /EstaAtivo : bool
+  + Emprestimo(codigo : int, exemplar : Exemplar, membro : Membro, dataRetirada : DateTime)
+  + Encerrar(dataEfetiva : DateTime) : void
+  + CalcularDiasAtraso() : int
+}
+
+class Reserva {
+  - codigo : int
+  - dataReserva : DateTime
+  - situacao : SituacaoReserva
+  + /EstaAtiva : bool
+  + Reserva(codigo : int, livro : Livro, membro : Membro, dataReserva : DateTime)
+  + Atender() : void
+  + Cancelar() : void
+}
+
+class Multa {
+  - codigo : int
+  - valor : decimal
+  - situacao : SituacaoMulta
+  + Multa(codigo : int, membro : Membro, emprestimo : Emprestimo, diasAtraso : int)
+  + {static} CalcularValor(diasAtraso : int) : decimal
+  + MarcarComoPaga() : void
+}
+
+' ===== Membro e subclasses =====
+abstract class Membro {
+  - nome : string
+  - matricula : string
+  # Membro(nome : string, matricula : string)
+  + EhCadastroValido() : bool
+  + {abstract} /LimiteEmprestimos : int
+  + {abstract} /PrazoDias : int
+}
+class Aluno {
+  + Aluno(nome : string, matricula : string)
+  + /LimiteEmprestimos : int
+  + /PrazoDias : int
+}
+class Professor {
+  + Professor(nome : string, matricula : string)
+  + /LimiteEmprestimos : int
+  + /PrazoDias : int
+}
+class Funcionario {
+  + Funcionario(nome : string, matricula : string)
+  + /LimiteEmprestimos : int
+  + /PrazoDias : int
+}
+
+' ===== Parametros =====
+class Parametros <<utility>> {
+  + {static} PrazoEmprestimoDias : int = 14
+  + {static} LimiteEmprestimosAtivos : int = 3
+  + {static} MultaPorDia : decimal = 2.00
+  + {static} TetoMulta : decimal = 50.00
+}
+
+' ===== Coordenacao =====
+class Biblioteca {
+  + RegistrarEmprestimo(matricula : string, codigoPatrimonio : string, dataRetirada : DateTime) : Emprestimo
+  + RegistrarDevolucao(codigoPatrimonio : string, dataDevolucao : DateTime) : Multa?
+  + RealizarReserva(matricula : string, livro : Livro, dataReserva : DateTime) : Reserva
+  + BuscarLivros(termo : string) : List<Livro>
+  + BuscarMembro(matricula : string) : Membro
+  + BuscarExemplar(codigoPatrimonio : string) : Exemplar
+  + LocalizarEmprestimoAtivo(exemplar : Exemplar) : Emprestimo
+  + ContarEmprestimosAtivos(membro : Membro) : int
+  + ReservaAtivaMaisAntiga(livro : Livro) : Reserva
+  + MatriculaJaExiste(matricula : string) : bool
+}
+
+' ===== Excecoes =====
+class BibliotecaException {
+  + BibliotecaException(mensagem : string)
+}
+class MembroInvalidoException
+class LivroNaoEncontradoException
+class LimiteEmprestimosException
+class ExemplarIndisponivelException
+class ExemplarNaoEncontradoException
+class SemEmprestimoAtivoException
+class ReservaNaoPermitidaException
+class EntradaInvalidaException
+
+@enduml
