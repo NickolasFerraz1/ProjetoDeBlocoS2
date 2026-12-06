@@ -33,9 +33,13 @@ class Livro {
   - autor : string
   - isbn : string
   + Livro(titulo : string, autor : string, isbn : string)
+  + AtualizarDados(titulo : string, autor : string, isbn : string) : void
   + AdicionarExemplar(codigoPatrimonio : string) : Exemplar
+  + RemoverExemplar(exemplar : Exemplar) : void
+  + PossuiExemplares() : bool
   + PossuiExemplarEmprestado() : bool
   + TodosExemplaresDisponiveis() : bool
+  + ContarExemplaresDisponiveis() : int
 }
 
 class Exemplar {
@@ -84,6 +88,7 @@ abstract class Membro {
   - nome : string
   - matricula : string
   # Membro(nome : string, matricula : string)
+  + AlterarNome(nome : string) : void
   + EhCadastroValido() : bool
   + {abstract} /LimiteEmprestimos : int
   + {abstract} /PrazoDias : int
@@ -112,18 +117,37 @@ class Parametros <<utility>> {
   + {static} TetoMulta : decimal = 50.00
 }
 
-' ===== Coordenacao =====
+' ===== Coordenacao (fachada: regras ficam nas entidades) =====
 class Biblioteca {
+  == Acervo (UC01, UC02, UC04, UC05, UC11) ==
+  + CadastrarLivro(livro : Livro) : void
+  + AtualizarLivro(livro : Livro, titulo : string, autor : string, isbn : string) : void
+  + RemoverLivro(livro : Livro) : void
+  + CadastrarExemplar(livro : Livro, codigoPatrimonio : string) : Exemplar
+  + RemoverExemplar(exemplar : Exemplar) : void
+  + BuscarLivros(termo : string) : List<Livro>
+  + BuscarExemplar(codigoPatrimonio : string) : Exemplar
+  == Membros (UC06) ==
+  + CadastrarMembro(membro : Membro) : void
+  + RemoverMembro(membro : Membro) : void
+  + BuscarMembro(matricula : string) : Membro
+  + MatriculaJaExiste(matricula : string) : bool
+  == Emprestimos e devolucoes (UC07, UC08, UC12) ==
   + RegistrarEmprestimo(matricula : string, codigoPatrimonio : string, dataRetirada : DateTime) : Emprestimo
   + RegistrarDevolucao(codigoPatrimonio : string, dataDevolucao : DateTime) : Multa?
-  + RealizarReserva(matricula : string, livro : Livro, dataReserva : DateTime) : Reserva
-  + BuscarLivros(termo : string) : List<Livro>
-  + BuscarMembro(matricula : string) : Membro
-  + BuscarExemplar(codigoPatrimonio : string) : Exemplar
   + LocalizarEmprestimoAtivo(exemplar : Exemplar) : Emprestimo
   + ContarEmprestimosAtivos(membro : Membro) : int
+  + ListarEmprestimos() : List<Emprestimo>
+  == Reservas (UC03, UC10) ==
+  + RealizarReserva(matricula : string, livro : Livro, dataReserva : DateTime) : Reserva
+  + BuscarReservaAtiva(membro : Membro, livro : Livro) : Reserva?
   + ReservaAtivaMaisAntiga(livro : Livro) : Reserva
-  + MatriculaJaExiste(matricula : string) : bool
+  + CancelarReserva(codigo : int) : void
+  + ListarReservas() : List<Reserva>
+  == Multas (UC09, UC12) ==
+  + BuscarMulta(codigo : int) : Multa
+  + RegistrarPagamentoMulta(codigo : int) : void
+  + ListarMultas() : List<Multa>
 }
 
 ' ===== Excecoes (raiz System.Exception + hierarquia da biblioteca) =====
@@ -136,10 +160,12 @@ package "Excecoes" {
   class LivroNaoEncontradoException
   class LimiteEmprestimosException
   class ExemplarIndisponivelException
+  class RegistroDuplicadoException
   class ExemplarNaoEncontradoException
   class SemEmprestimoAtivoException
   class ReservaNaoPermitidaException
   class EntradaInvalidaException
+  class RemocaoNaoPermitidaException
 }
 
 ' ===== Composicao =====
@@ -175,18 +201,21 @@ BibliotecaException <|-- MembroInvalidoException
 BibliotecaException <|-- LivroNaoEncontradoException
 BibliotecaException <|-- LimiteEmprestimosException
 BibliotecaException <|-- ExemplarIndisponivelException
+BibliotecaException <|-- RegistroDuplicadoException
 BibliotecaException <|-- ExemplarNaoEncontradoException
 BibliotecaException <|-- SemEmprestimoAtivoException
 BibliotecaException <|-- ReservaNaoPermitidaException
 BibliotecaException <|-- EntradaInvalidaException
+BibliotecaException <|-- RemocaoNaoPermitidaException
 
 ' ===== Layout (ligacoes invisiveis, nao sao parte do modelo) =====
 ' Amarra as excecoes abaixo do diagrama principal (senao viram uma "ilha" ao lado)
 Parametros -[hidden]-> Exception
-' Distribui as 8 excecoes filhas em 2 fileiras de 4
+' Distribui as 10 excecoes filhas em 2 fileiras de 5
 MembroInvalidoException -[hidden]-> ExemplarNaoEncontradoException
 LivroNaoEncontradoException -[hidden]-> SemEmprestimoAtivoException
 LimiteEmprestimosException -[hidden]-> ReservaNaoPermitidaException
 ExemplarIndisponivelException -[hidden]-> EntradaInvalidaException
+RegistroDuplicadoException -[hidden]-> RemocaoNaoPermitidaException
 
 @enduml
