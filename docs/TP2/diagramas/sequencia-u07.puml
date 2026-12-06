@@ -1,0 +1,56 @@
+@startuml sequencia-uc07
+title UC07 - Registrar emprestimo (diagrama de sequencia)
+skinparam dpi 150
+hide footbox
+
+actor Bibliotecario as "Bibliotecário"
+boundary Menu
+participant "biblioteca : Biblioteca" as Biblioteca
+participant "membro : Membro" as Membro
+participant "exemplar : Exemplar" as Exemplar
+participant "reserva : Reserva" as Reserva
+participant "emprestimo : Emprestimo" as Emprestimo
+
+' ===== Coleta de dados (interface) =====
+Bibliotecario -> Menu : 1: seleciona "Registrar emprestimo"
+Bibliotecario -> Menu : 2: informa a matricula
+Menu -> Biblioteca : 3: BuscarMembro(matricula)
+Biblioteca --> Menu : membro
+Menu --> Bibliotecario : 4: apresenta os dados do membro
+Bibliotecario -> Menu : 5: confirma o membro e informa o codigo de patrimonio
+Menu -> Biblioteca : 6: BuscarExemplar(codigoPatrimonio)
+Biblioteca --> Menu : exemplar
+Menu --> Bibliotecario : 7: apresenta os dados do exemplar
+Bibliotecario -> Menu : 8: confirma o exemplar
+
+' ===== Registro (regras na Biblioteca, na ordem do UC) =====
+Menu -> Biblioteca : 9: RegistrarEmprestimo(matricula, codigoPatrimonio, dataRetirada)
+activate Biblioteca
+Biblioteca -> Biblioteca : 9.1: BuscarMembro(matricula)
+Biblioteca -> Membro : 9.2: EhCadastroValido()
+Membro --> Biblioteca : true
+Biblioteca -> Biblioteca : 9.3: ContarEmprestimosAtivos(membro)
+Biblioteca -> Membro : 9.4: LimiteEmprestimos
+Membro --> Biblioteca : limite
+
+alt A2: contagem >= limite
+  Biblioteca --> Menu : throw LimiteEmprestimosException
+else contagem < limite
+  Biblioteca -> Biblioteca : 9.5: BuscarExemplar(codigoPatrimonio)
+  Biblioteca -> Exemplar : 9.6: PodeSerEmprestado()
+  Exemplar --> Biblioteca : true
+  create Emprestimo
+  Biblioteca -> Emprestimo : 9.7: create Emprestimo(codigo, exemplar, membro, dataRetirada)
+  Emprestimo -> Membro : 9.7.1: PrazoDias
+  Membro --> Emprestimo : prazo
+  Biblioteca -> Exemplar : 9.8: MarcarEmprestado()
+  Biblioteca -> Biblioteca : 9.9: BuscarReservaAtiva(membro, livro)
+  opt A5: reserva Ativa encontrada
+    Biblioteca -> Reserva : 9.10: Atender()
+  end
+  Biblioteca --> Menu : emprestimo
+end
+deactivate Biblioteca
+
+Menu --> Bibliotecario : 10: informa o prazo de devolucao e o sucesso
+@enduml
