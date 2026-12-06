@@ -136,4 +136,45 @@ class SemEmprestimoAtivoException
 class ReservaNaoPermitidaException
 class EntradaInvalidaException
 
+' ===== Classe externa (raiz das excecoes) =====
+class Exception <<System>>
+
+' ===== Composicao =====
+Livro "1" *-- "0..*" Exemplar : exemplares
+Biblioteca "1" *--> "0..*" Livro : livros
+Biblioteca "1" *--> "0..*" Membro : membros
+Biblioteca "1" *--> "0..*" Emprestimo : emprestimos
+Biblioteca "1" *--> "0..*" Reserva : reservas
+Biblioteca "1" *--> "0..*" Multa : multas
+
+' ===== Associacoes (navegacao so de quem guarda a referencia) =====
+Emprestimo "0..*" --> "1" Membro : membro
+Emprestimo "0..*" --> "1" Exemplar : exemplar
+Reserva "0..*" --> "1" Livro : livro
+Reserva "0..*" --> "1" Membro : membro
+Multa "0..*" --> "1" Membro : membro
+Multa "0..1" --> "1" Emprestimo : emprestimo
+
+' ===== Dependencias (RNF12: valores centralizados) =====
+Multa ..> Parametros
+Aluno ..> Parametros
+Professor ..> Parametros
+Funcionario ..> Parametros
+
+' ===== Heranca: Membro =====
+Membro <|-- Aluno
+Membro <|-- Professor
+Membro <|-- Funcionario
+
+' ===== Heranca: excecoes =====
+Exception <|-- BibliotecaException
+BibliotecaException <|-- MembroInvalidoException
+BibliotecaException <|-- LivroNaoEncontradoException
+BibliotecaException <|-- LimiteEmprestimosException
+BibliotecaException <|-- ExemplarIndisponivelException
+BibliotecaException <|-- ExemplarNaoEncontradoException
+BibliotecaException <|-- SemEmprestimoAtivoException
+BibliotecaException <|-- ReservaNaoPermitidaException
+BibliotecaException <|-- EntradaInvalidaException
+
 @enduml
