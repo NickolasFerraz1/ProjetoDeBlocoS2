@@ -2,26 +2,29 @@
 ' Diagrama de classes (TP2) - Sistema de Gestao de Biblioteca Universitaria
 ' Nomes iguais aos do codigo C# (sem acento).
 skinparam classAttributeIconSize 0
+skinparam dpi 150
 hide empty members
 
 ' ===== Enums =====
-enum EstadoConservacao <<enumeration>> {
-  Bom
-  Danificado
-  Indisponivel
-}
-enum Disponibilidade <<enumeration>> {
-  Disponivel
-  Emprestado
-}
-enum SituacaoReserva <<enumeration>> {
-  Ativa
-  Atendida
-  Cancelada
-}
-enum SituacaoMulta <<enumeration>> {
-  Pendente
-  Paga
+package "Enumeracoes" {
+  enum EstadoConservacao <<enumeration>> {
+    Bom
+    Danificado
+    Indisponivel
+  }
+  enum Disponibilidade <<enumeration>> {
+    Disponivel
+    Emprestado
+  }
+  enum SituacaoReserva <<enumeration>> {
+    Ativa
+    Atendida
+    Cancelada
+  }
+  enum SituacaoMulta <<enumeration>> {
+    Pendente
+    Paga
+  }
 }
 
 ' ===== Entidades =====
@@ -123,21 +126,21 @@ class Biblioteca {
   + MatriculaJaExiste(matricula : string) : bool
 }
 
-' ===== Excecoes =====
-class BibliotecaException {
-  + BibliotecaException(mensagem : string)
+' ===== Excecoes (raiz System.Exception + hierarquia da biblioteca) =====
+package "Excecoes" {
+  class Exception <<System>>
+  class BibliotecaException {
+    + BibliotecaException(mensagem : string)
+  }
+  class MembroInvalidoException
+  class LivroNaoEncontradoException
+  class LimiteEmprestimosException
+  class ExemplarIndisponivelException
+  class ExemplarNaoEncontradoException
+  class SemEmprestimoAtivoException
+  class ReservaNaoPermitidaException
+  class EntradaInvalidaException
 }
-class MembroInvalidoException
-class LivroNaoEncontradoException
-class LimiteEmprestimosException
-class ExemplarIndisponivelException
-class ExemplarNaoEncontradoException
-class SemEmprestimoAtivoException
-class ReservaNaoPermitidaException
-class EntradaInvalidaException
-
-' ===== Classe externa (raiz das excecoes) =====
-class Exception <<System>>
 
 ' ===== Composicao =====
 Livro "1" *-- "0..*" Exemplar : exemplares
@@ -176,5 +179,14 @@ BibliotecaException <|-- ExemplarNaoEncontradoException
 BibliotecaException <|-- SemEmprestimoAtivoException
 BibliotecaException <|-- ReservaNaoPermitidaException
 BibliotecaException <|-- EntradaInvalidaException
+
+' ===== Layout (ligacoes invisiveis, nao sao parte do modelo) =====
+' Amarra as excecoes abaixo do diagrama principal (senao viram uma "ilha" ao lado)
+Parametros -[hidden]-> Exception
+' Distribui as 8 excecoes filhas em 2 fileiras de 4
+MembroInvalidoException -[hidden]-> ExemplarNaoEncontradoException
+LivroNaoEncontradoException -[hidden]-> SemEmprestimoAtivoException
+LimiteEmprestimosException -[hidden]-> ReservaNaoPermitidaException
+ExemplarIndisponivelException -[hidden]-> EntradaInvalidaException
 
 @enduml
