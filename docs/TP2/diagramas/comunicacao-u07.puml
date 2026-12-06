@@ -1,0 +1,32 @@
+@startuml comunicacao-uc07
+title UC07 - Registrar emprestimo (diagrama de comunicacao)
+skinparam dpi 150
+
+object "Bibliotecário" as Bibliotecario <<ator>>
+object "menu : Menu" as Menu <<boundary>>
+object "biblioteca : Biblioteca" as Biblioteca
+object "membro : Membro" as Membro
+object "exemplar : Exemplar" as Exemplar
+object "reserva : Reserva" as Reserva
+object "emprestimo : Emprestimo" as Emprestimo
+
+Bibliotecario --> Menu : 1: seleciona "Registrar emprestimo"\n2: informa a matricula\n5: confirma o membro e informa o codigo de patrimonio\n8: confirma o exemplar
+Menu --> Bibliotecario : 4: apresenta os dados do membro\n7: apresenta os dados do exemplar\n10: informa o prazo de devolucao e o sucesso
+
+Menu --> Biblioteca : 3: BuscarMembro(matricula)\n6: BuscarExemplar(codigoPatrimonio)\n9: RegistrarEmprestimo(matricula, codigoPatrimonio, dataRetirada)
+
+Biblioteca --> Biblioteca : 9.1: BuscarMembro(matricula)\n9.3: ContarEmprestimosAtivos(membro)\n9.5: BuscarExemplar(codigoPatrimonio)\n9.9: BuscarReservaAtiva(membro, livro)
+
+Biblioteca --> Membro : 9.2: EhCadastroValido()\n9.4: LimiteEmprestimos
+Biblioteca --> Exemplar : 9.6: PodeSerEmprestado()\n9.8: MarcarEmprestado()
+Biblioteca --> Emprestimo : 9.7: create Emprestimo(codigo, exemplar, membro, dataRetirada)
+Emprestimo --> Membro : 9.7.1: PrazoDias
+Biblioteca --> Reserva : [A5: reserva Ativa] 9.10: Atender()
+Biblioteca --> Menu : [A2: contagem >= limite] 9.4a: throw LimiteEmprestimosException
+
+legend right
+  Retornos omitidos (ver diagrama de sequencia).
+  As mensagens 9.5 a 9.10 so ocorrem se a contagem < limite (senao, 9.4a).
+  A mensagem 9.10 so ocorre se houver reserva Ativa do livro.
+endlegend
+@enduml
