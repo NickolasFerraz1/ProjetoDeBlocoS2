@@ -145,7 +145,8 @@ class Biblioteca {
   == Reservas (UC03, UC10) ==
   + RealizarReserva(matricula : string, livro : Livro, dataReserva : DateTime) : Reserva
   + BuscarReservaAtiva(membro : Membro, livro : Livro) : Reserva?
-  + ReservaAtivaMaisAntiga(livro : Livro) : Reserva
+  - MembroTemExemplarEmprestado(membro : Membro, livro : Livro) : bool
+  + ReservaAtivaMaisAntiga(livro : Livro) : Reserva?
   + CancelarReserva(codigo : int) : void
   + ListarReservas() : List<Reserva>
   == Multas (UC09, UC12) ==
