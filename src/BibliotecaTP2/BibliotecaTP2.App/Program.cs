@@ -11,3 +11,6 @@ catch (BibliotecaException e)
 {
     Console.WriteLine(e.Message);
 }
+
+Membro m = new Aluno("Ana", "123");
+Console.WriteLine(m.Nome);
