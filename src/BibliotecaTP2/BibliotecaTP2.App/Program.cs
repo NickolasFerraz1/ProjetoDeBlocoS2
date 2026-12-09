@@ -1,1 +1,3 @@
-﻿Console.WriteLine("Hello, World!");
+﻿using BibliotecaTP2.Dominio;
+
+Console.WriteLine(Parametros.MultaPorDia);
