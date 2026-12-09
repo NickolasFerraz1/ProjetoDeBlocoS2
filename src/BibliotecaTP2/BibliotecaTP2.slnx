@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="BibliotecaTP2.App/BibliotecaTP2.App.csproj" />
+  <Project Path="BibliotecaTP2.Dominio/BibliotecaTP2.Dominio.csproj" />
+</Solution>
