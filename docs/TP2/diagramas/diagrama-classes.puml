@@ -134,6 +134,7 @@ class Biblioteca {
   == Membros (UC06) ==
   + CadastrarMembro(membro : Membro) : void
   + RemoverMembro(membro : Membro) : void
+  + AtualizarMembro(membro : Membro, nome : string) : void
   + BuscarMembro(matricula : string) : Membro
   - MatriculaJaExiste(matricula : string) : bool
   == Emprestimos e devolucoes (UC07, UC08, UC12) ==
