@@ -131,6 +131,8 @@ class Biblioteca {
   + RemoverExemplar(exemplar : Exemplar) : void
   + BuscarLivros(termo : string) : List<Livro>
   + BuscarExemplar(codigoPatrimonio : string) : Exemplar
+  - IsbnJaExiste(isbn : string) : bool
+  - CodigoPatrimonioJaExiste(codigoPatrimonio : string) : bool
   == Membros (UC06) ==
   + CadastrarMembro(membro : Membro) : void
   + RemoverMembro(membro : Membro) : void
