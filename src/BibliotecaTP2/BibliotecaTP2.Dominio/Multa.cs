@@ -48,4 +48,9 @@ public class Multa
         return teto;
     }
 
+    public void MarcarComoPaga()
+    {
+        this.situacao = SituacaoMulta.Paga;
+    }
+
 }
