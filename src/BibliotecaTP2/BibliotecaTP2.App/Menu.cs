@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
+using BibliotecaTP2.Dominio.Excecoes;
 
 namespace BibliotecaTP2.App;
 
@@ -108,15 +109,37 @@ public class Menu
         {
             Console.WriteLine();
             Console.WriteLine("=== Menu do Membro ===");
+            Console.WriteLine("1. Consultar acervo");
+            Console.WriteLine("2. Verificar disponibilidade de livro");
+            Console.WriteLine("3. Realizar reserva");
             Console.WriteLine("0. Voltar");
             int opcao = LerInteiro("Escolha uma opção: ");
             if (opcao == 0)
             {
                 return;
             }
-            else
+            try
             {
-                Console.WriteLine("Opção inválida.");
+                switch (opcao)
+                {
+                    case 1:
+                        ConsultarAcervo();
+                        break;
+                    case 2:
+                        VerificarDisponibilidade();
+                        break;
+                    case 3:
+                        RealizarReserva();
+                        break;
+                    default:
+                        Console.Write("Opção inválida.");
+                        break;
+                }
+                   
+           }
+           catch (BibliotecaException ex)
+            {
+                Console.WriteLine("Não foi possível concluir: " + ex.Message);
             }
         }
     }
@@ -148,4 +171,94 @@ public class Menu
             }
         }
     }
+    private static void MostrarLivro(Livro livro)
+    {
+        Console.WriteLine($"Título: {livro.Titulo}");
+        Console.WriteLine($"Autor: {livro.Autor}");
+        Console.WriteLine($"ISBN: {livro.Isbn}");
+        Console.WriteLine($"Exemplares disponíveis: {livro.ContarExemplaresDisponiveis()} de {livro.Exemplares.Count}");
+    }
+    private Livro? EscolherLivro()
+    {
+        string termo = LerTexto("Buscar livro (título, autor ou ISBN): ");
+        List<Livro> encontrados = biblioteca.BuscarLivros(termo);
+        if(encontrados.Count == 0)
+        {
+            Console.WriteLine("Nenhum livro encontrado."); 
+            return null;
+        }
+        if(encontrados.Count == 1)
+        {
+            return encontrados[0];
+        } 
+        for (int i = 0; i < encontrados.Count; i++)
+        {
+            Console.WriteLine($"{i + 1}. {encontrados[i].Titulo} - {encontrados[i].Autor}");
+        }
+        while (true)
+        {
+            int escolha = LerInteiro("Escolha o número do livro: ");
+            if (escolha >= 1 && escolha <= encontrados.Count)
+            {
+                return encontrados[escolha - 1];
+            }
+            Console.WriteLine("Número fora da lista.");
+        }
+    }
+
+    private void ConsultarAcervo()
+    {
+        string termo = LerTexto("Buscar livro (título, autor ou ISBN): ");
+        List<Livro> encontrados = biblioteca.BuscarLivros(termo);
+        if(encontrados.Count == 0)
+        {
+            Console.WriteLine("Nenhum livro encontrado.");
+        }
+        else
+        {
+            foreach (Livro livro in encontrados) {
+                MostrarLivro(livro); Console.WriteLine();
+            }
+        }
+        
+    }
+
+    private void VerificarDisponibilidade()
+    {
+        Livro? livro = EscolherLivro();
+        if(livro == null)
+        {
+            return;
+        }
+        MostrarLivro(livro);
+        if(livro.ContarExemplaresDisponiveis() > 0)
+        {
+            Console.WriteLine("Há exemplares disponíveis para empréstimo.");
+        }
+        else
+        {
+            Console.WriteLine("Todos os exemplares estão emprestados (ou indisponíveis).");
+        }
+    }
+    private void RealizarReserva()
+    {
+        string matricula = LerTexto("Matrícula: ");
+        Membro membro = biblioteca.BuscarMembro(matricula);
+        Console.WriteLine($"Membro: {membro.Nome}");
+        Livro? livro = EscolherLivro();
+        if(livro == null)
+        {
+            return;
+        }
+        MostrarLivro(livro);
+        if(!Confirmar("Confirmar a reserva deste livro?"))
+        {
+            Console.WriteLine("Reserva não realizada."); 
+            return;
+        } 
+        Reserva reserva = biblioteca.RealizarReserva(matricula, livro, DateTime.Today);
+        Console.WriteLine($"Reserva nº {reserva.Codigo} realizada com sucesso em {reserva.DataReserva:dd/MM/yyyy}.");
+    }
+
+
 }
