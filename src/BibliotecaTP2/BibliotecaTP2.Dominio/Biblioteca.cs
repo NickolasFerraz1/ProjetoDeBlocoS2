@@ -415,4 +415,25 @@ public class Biblioteca
         reserva.Cancelar();
     }
 
+    public Multa BuscarMulta(int codigo)
+    {
+        foreach(Multa multa in multas)
+        {
+            if (multa.Codigo == codigo){ 
+                return multa;
+            }
+        }
+        throw new EntradaInvalidaException("Multa não encontrada");
+    }
+
+    public void RegistrarPagamentoMulta(int codigo)
+    {
+        Multa multa = BuscarMulta(codigo);
+        if(multa.Situacao == SituacaoMulta.Paga)
+        {
+            throw new EntradaInvalidaException("A multa ja está paga");
+        }
+        multa.MarcarComoPaga();
+    }
+
 }

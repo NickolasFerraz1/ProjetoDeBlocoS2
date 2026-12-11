@@ -285,3 +285,22 @@ d.CancelarReserva(3);
 Checar(NaoLanca(() => d.RemoverMembro(u2)), "membro sem vinculos pode ser removido");
 
 Console.WriteLine($"RESULTADO 19a a 19e: {ok} OK, {falha} falha(s)");
+
+// ... [resto igual] ...
+
+// ===== 19f: multas (reaproveita a Biblioteca c, com 2 multas pendentes) =====
+Checar(ReferenceEquals(c.BuscarMulta(1), r2), "buscar multa 1");
+Checar(ReferenceEquals(c.BuscarMulta(2), r3), "buscar multa 2");
+Checar(Lanca<EntradaInvalidaException>(() => c.BuscarMulta(99)), "multa inexistente");
+Checar(Lanca<EntradaInvalidaException>(() => c.RegistrarPagamentoMulta(99)), "pagar multa inexistente");
+c.RegistrarPagamentoMulta(1);
+Checar(r2 != null && r2.Situacao == SituacaoMulta.Paga, "multa 1 paga");
+Checar(r3 != null && r3.Situacao == SituacaoMulta.Pendente, "multa 2 continua pendente");
+Checar(Lanca<EntradaInvalidaException>(() => c.RegistrarPagamentoMulta(1)), "pagar de novo recusado");
+Checar(Lanca<RemocaoNaoPermitidaException>(() => c.RemoverMembro(m1)), "multa 2 ainda pendente: membro nao remove");
+c.RegistrarPagamentoMulta(2);
+Checar(NaoLanca(() => c.RemoverMembro(m1)), "sem vinculos: membro removido");
+Checar(Lanca<MembroInvalidoException>(() => c.BuscarMembro("1")), "m1 removido");
+Checar(c.ListarMultas().Count == 2, "multas pagas continuam no historico");
+
+Console.WriteLine($"RESULTADO 19a a 19f: {ok} OK, {falha} falha(s)");
