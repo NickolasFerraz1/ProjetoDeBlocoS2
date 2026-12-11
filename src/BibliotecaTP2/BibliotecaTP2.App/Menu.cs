@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using BibliotecaTP2.Dominio.Excecoes;
+using BibliotecaTP2.Dominio.Enumeracoes;
 
 namespace BibliotecaTP2.App;
 
@@ -90,15 +91,31 @@ public class Menu
         {
             Console.WriteLine();
             Console.WriteLine("=== Menu do Bibliotecário ===");
+            Console.WriteLine("1. Registrar empréstimo");
+            Console.WriteLine("2. Registrar devolução");
             Console.WriteLine("0. Voltar");
             int opcao = LerInteiro("Escolha uma opção: ");
             if(opcao == 0)
             {
                 return;
             }
-            else
+            try
             {
-                Console.WriteLine("Opção inválida.");
+                switch (opcao)
+                {
+                    case 1:
+                        RegistrarEmprestimo();
+                        break;
+                    case 2:
+                        RegistrarDevolucao();
+                        break;
+                    default:
+                        Console.WriteLine("Opção inválida.");
+                        break;
+                }
+            }
+            catch (BibliotecaException ex) { 
+                Console.WriteLine("Não foi possível concluir: " + ex.Message); 
             }
         }
     }
@@ -132,7 +149,7 @@ public class Menu
                         RealizarReserva();
                         break;
                     default:
-                        Console.Write("Opção inválida.");
+                        Console.WriteLine("Opção inválida.");
                         break;
                 }
                    
@@ -260,5 +277,78 @@ public class Menu
         Console.WriteLine($"Reserva nº {reserva.Codigo} realizada com sucesso em {reserva.DataReserva:dd/MM/yyyy}.");
     }
 
+    private static void MostrarExemplar(Exemplar exemplar)
+    {
+        Console.WriteLine($"Código de patrimônio: {exemplar.CodigoPatrimonio}");
+        Console.WriteLine($"Livro: {exemplar.Livro.Titulo}");
+        Console.WriteLine($"Estado de conservação: {exemplar.EstadoConservacao}");
+        Console.WriteLine($"Disponibilidade: {exemplar.Disponibilidade}");
+    }
 
+    private void RegistrarEmprestimo()
+    {
+        string matricula = LerTexto("Matrícula do membro: ");
+        Membro membro = biblioteca.BuscarMembro(matricula);
+
+        Console.WriteLine($"Nome: {membro.Nome}");
+        Console.WriteLine($"Matrícula: {membro.Matricula}");
+        Console.WriteLine($"Tipo: {membro.GetType().Name}");
+        if(!Confirmar("Confirma o membro?"))
+        {
+            Console.WriteLine("Empréstimo cancelado."); 
+            return;
+        } 
+        string codigo = LerTexto("Código de patrimônio do exemplar: ");
+        Exemplar exemplar = biblioteca.BuscarExemplar(codigo);   
+        MostrarExemplar(exemplar);
+        if(!Confirmar("Confirma o exemplar?"))
+        {
+            Console.WriteLine("Empréstimo cancelado.");
+            return;
+        } 
+        DateTime dataRetirada = LerData("Data de retirada (Enter = hoje): ");
+        Emprestimo emprestimo = biblioteca.RegistrarEmprestimo(matricula, codigo, dataRetirada);
+        Console.WriteLine($"Empréstimo nº {emprestimo.Codigo} registrado com sucesso. Prazo de devolução: {emprestimo.DataPrevistaDevolucao:dd/MM/yyyy}.");
+    }
+
+    private void RegistrarDevolucao()
+    {
+        string codigo = LerTexto("Código de patrimônio do exemplar devolvido: ");
+        Exemplar exemplar = biblioteca.BuscarExemplar(codigo);
+        Emprestimo emprestimo = biblioteca.LocalizarEmprestimoAtivo(exemplar);       
+        Console.WriteLine($"Membro ({emprestimo.Membro.Nome}), Retirada ({emprestimo.DataRetirada:dd/MM/yyyy}), Prazo ({emprestimo.DataPrevistaDevolucao:dd/MM/yyyy})");
+        if(!Confirmar("Confirma os dados do empréstimo?"))
+        {
+            Console.WriteLine("Devolução cancelada."); 
+            return;
+        } 
+        DateTime dataDevolucao = LerData("Data de devolução (Enter = hoje): ");
+        int dano = 0;
+        if(Confirmar("O exemplar foi devolvido com dano?"))
+        {
+            while (dano != 1 && dano != 2) { dano = LerInteiro("1. Danificado  2. Indisponível - escolha: "); }
+        }
+        
+        Multa? multa = biblioteca.RegistrarDevolucao(codigo, dataDevolucao);
+        if(dano == 1)
+        {
+            exemplar.AlterarEstado(EstadoConservacao.Danificado);
+        } 
+        else if (dano == 2)
+        {
+            exemplar.AlterarEstado(EstadoConservacao.Indisponivel);
+        } 
+        
+        if (multa != null)
+        {
+            int dias = emprestimo.CalcularDiasAtraso();
+            Console.WriteLine($"Devolução em atraso: {dias} dia(s). Multa nº {multa.Codigo} de R$ {multa.Valor:F2} registrada.");
+        }
+        
+        Reserva? reserva = biblioteca.ReservaAtivaMaisAntiga(exemplar.Livro);
+        if (reserva != null) {
+            Console.WriteLine($"Reserva ativa mais antiga deste livro: nº {reserva.Codigo}, {reserva.Membro.Nome} (em {reserva.DataReserva:dd/MM/yyyy}).");
+        }
+        Console.WriteLine("Devolução registrada com sucesso.");
+    }
 }
