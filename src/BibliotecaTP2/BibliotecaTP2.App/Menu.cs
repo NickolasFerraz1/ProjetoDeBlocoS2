@@ -93,6 +93,11 @@ public class Menu
             Console.WriteLine("=== Menu do Bibliotecário ===");
             Console.WriteLine("1. Registrar empréstimo");
             Console.WriteLine("2. Registrar devolução");
+            Console.WriteLine("3. Consultar empréstimos");
+            Console.WriteLine("4. Consultar multas");
+            Console.WriteLine("5. Pagar multa");
+            Console.WriteLine("6. Gerenciar reservas");
+            Console.WriteLine("7. Alterar estado exemplar");
             Console.WriteLine("0. Voltar");
             int opcao = LerInteiro("Escolha uma opção: ");
             if(opcao == 0)
@@ -108,6 +113,21 @@ public class Menu
                         break;
                     case 2:
                         RegistrarDevolucao();
+                        break;
+                    case 3: 
+                        ConsultarEmprestimos(); 
+                        break;
+                    case 4: 
+                        ConsultarMultas(); 
+                        break;
+                    case 5: 
+                        PagarMulta(); 
+                        break;
+                    case 6: 
+                        GerenciarReservas(); 
+                        break;
+                    case 7: 
+                        AlterarEstadoExemplar(); 
                         break;
                     default:
                         Console.WriteLine("Opção inválida.");
@@ -350,5 +370,99 @@ public class Menu
             Console.WriteLine($"Reserva ativa mais antiga deste livro: nº {reserva.Codigo}, {reserva.Membro.Nome} (em {reserva.DataReserva:dd/MM/yyyy}).");
         }
         Console.WriteLine("Devolução registrada com sucesso.");
+    }
+
+    private void ConsultarEmprestimos()
+    {
+        List<Emprestimo> lista = biblioteca.ListarEmprestimos();
+        if(lista.Count == 0){
+            Console.WriteLine("Nenhum empréstimo registrado.");
+            return;
+         }
+        foreach (Emprestimo e in lista)
+        {
+            string situacao = e.EstaAtivo ? "Ativo" : $"Devolvido em {e.DataEfetivaDevolucao:dd/MM/yyyy}";
+            Console.WriteLine($"Nº {e.Codigo} | {e.Membro.Nome} | {e.Exemplar.Livro.Titulo} ({e.Exemplar.CodigoPatrimonio}) | Retirada: {e.DataRetirada:dd/MM/yyyy} | Prazo: {e.DataPrevistaDevolucao:dd/MM/yyyy} | {situacao}");
+        }
+    }
+
+    private void ConsultarMultas()
+    {
+        List<Multa> lista = biblioteca.ListarMultas();
+        if(lista.Count == 0)
+        {
+            Console.WriteLine("Nenhuma multa registrada.");
+            return;
+        }
+        foreach(Multa multa in lista)
+        {
+            Console.WriteLine($"Nº {multa.Codigo}, membro: {multa.Membro.Nome}, valor: {multa.Valor:F2}, situação: {multa.Situacao}");
+        }
+    }
+
+    private void PagarMulta()
+    {
+        int codigo = LerInteiro("Código da multa: ");
+        Multa multa = biblioteca.BuscarMulta(codigo);
+        Console.WriteLine($"Nº {multa.Codigo}, membro: {multa.Membro.Nome}, valor: {multa.Valor:F2}, situação: {multa.Situacao}");
+        
+        if (!Confirmar("Confirma o pagamento?")) {
+            Console.WriteLine("Pagamento cancelado."); 
+            return; 
+        }
+        biblioteca.RegistrarPagamentoMulta(codigo);
+        Console.WriteLine("Multa paga com sucesso!");
+    }
+
+    private void GerenciarReservas()
+    {
+        List<Reserva> lista = biblioteca.ListarReservas();
+        if(lista.Count == 0)
+        {
+            Console.WriteLine("Nenhuma reserva registrada.");
+            return;
+        }
+        foreach(Reserva reserva in lista)
+        {
+            Console.WriteLine($"Nº {reserva.Codigo}, membro: {reserva.Membro.Nome}, livro: {reserva.Livro.Titulo}, data: {reserva.DataReserva:dd/MM/yyyy}, situação: {reserva.Situacao}");
+        }
+        if (!Confirmar("Deseja cancelar alguma reserva?")) return;
+        int codigo = LerInteiro("Código da reserva a cancelar: ");
+        biblioteca.CancelarReserva(codigo);
+        Console.WriteLine("Reserva cancelada!");
+    }
+
+    private void AlterarEstadoExemplar()
+    {
+        string codigo = LerTexto("Código de patrimônio do exemplar: ");
+        Exemplar exemplar = biblioteca.BuscarExemplar(codigo);
+        MostrarExemplar(exemplar);
+        int opcao = 0;
+        while (opcao < 1 || opcao > 3) { 
+            opcao = LerInteiro("1. Bom  2. Danificado  3. Indisponível - escolha: "); 
+        }
+        EstadoConservacao novoEstado;
+        switch (opcao)
+        {
+            case 1:
+                novoEstado = EstadoConservacao.Bom;
+                break;
+            case 2:
+                novoEstado = EstadoConservacao.Danificado;
+                break;
+            case 3:
+                novoEstado = EstadoConservacao.Indisponivel;
+                break;
+            default:
+                novoEstado = EstadoConservacao.Indisponivel;
+                break;
+        }
+        
+        if (!Confirmar("Confirma a alteração?")) { 
+            Console.WriteLine("Alteração cancelada."); 
+            return; 
+        }
+        exemplar.AlterarEstado(novoEstado);
+        Console.WriteLine("Estado do exemplar alterado com sucesso.");
     }
 }
