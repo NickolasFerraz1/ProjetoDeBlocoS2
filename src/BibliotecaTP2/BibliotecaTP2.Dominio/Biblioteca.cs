@@ -355,4 +355,64 @@ public class Biblioteca
         }
         return null;
     }
+
+    private bool MembroTemExemplarEmprestado(Membro membro, Livro livro)
+    {
+        foreach(Emprestimo emprestimo in emprestimos)
+        {
+            if(emprestimo.Membro == membro && emprestimo.EstaAtivo && emprestimo.Exemplar.Livro == livro)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public Reserva RealizarReserva(string matricula, Livro livro, DateTime dataReserva)
+    {
+        if (!livros.Contains(livro))
+        {
+            throw new LivroNaoEncontradoException("O Livro não foi encontrado");
+        }
+        Membro membro = BuscarMembro(matricula);
+        if (!membro.EhCadastroValido())
+        {
+            throw new MembroInvalidoException("O membro não possui cadastro válido.");
+        }
+        if (!livro.PossuiExemplarEmprestado())
+        {
+            throw new ReservaNaoPermitidaException("Não é possível realizar a reserva pois todos os exemplares estão disponíveis");
+        }
+        if(BuscarReservaAtiva(membro, livro) != null)
+        {
+            throw new ReservaNaoPermitidaException("Não é possível realizar uma reserva duplicada");
+        }
+        if(MembroTemExemplarEmprestado(membro, livro))
+        {
+            throw new ReservaNaoPermitidaException("O membro ja possui esse livro emprestado");
+        }
+        Reserva reserva = new Reserva(proximoCodigoReserva++, livro, membro, dataReserva);
+        reservas.Add(reserva);
+        return reserva;
+    }
+
+    public void CancelarReserva(int codigo)
+    {
+        Reserva? reserva = null;
+        foreach (Reserva r in reservas)
+        {
+            if (r.Codigo == codigo)
+            {
+                reserva = r;
+            }
+        }
+        if (reserva == null) { 
+            throw new EntradaInvalidaException("Reserva não encontrada"); 
+        }
+        if (!reserva.EstaAtiva) {
+            throw new EntradaInvalidaException("Só é possível cancelar reservas ativas (esta já foi atendida ou cancelada)."); 
+        }
+        reserva.Cancelar();
+    }
+
 }
