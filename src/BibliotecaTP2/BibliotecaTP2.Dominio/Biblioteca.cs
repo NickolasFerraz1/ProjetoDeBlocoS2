@@ -3,7 +3,6 @@ using BibliotecaTP2.Dominio.Excecoes;
 using System;
 using System.Collections.Generic;
 using System.Text;
-
 namespace BibliotecaTP2.Dominio;
 
 public class Biblioteca
@@ -193,14 +192,11 @@ public class Biblioteca
 
     public Exemplar CadastrarExemplar(Livro livro, string codigoPatrimonio)
     {
-        foreach(Livro livroUmPorUm in livros)
+        if (!livros.Contains(livro))
         {
-            if (!livros.Contains(livro))
-            {
-                throw new LivroNaoEncontradoException("Livro não encontrado");
-            }
+            throw new LivroNaoEncontradoException("Livro não encontrado");
         }
-
+        
         if (string.IsNullOrWhiteSpace(codigoPatrimonio))
         {
             throw new EntradaInvalidaException("O código do patrimônio está inválido.");
@@ -243,5 +239,120 @@ public class Biblioteca
             }
         }
         return resultado;
+    }
+
+    //==== EMPRÉSTIMOS E DEVOLUÇÕES ====
+    public int ContarEmprestimosAtivos(Membro membro)
+    {
+        int total = 0;
+        foreach(Emprestimo emprestimo in emprestimos)
+        {
+            if(emprestimo.Membro == membro && emprestimo.EstaAtivo)
+            {
+                total++;
+            }
+        }
+        return total;
+    }
+
+    public Emprestimo LocalizarEmprestimoAtivo(Exemplar exemplar)
+    {
+        foreach (Emprestimo emprestimo in emprestimos)
+        {
+            if(emprestimo.Exemplar == exemplar && emprestimo.EstaAtivo)
+            {
+                return emprestimo;
+            }
+        }
+        throw new SemEmprestimoAtivoException("O exemplar não possui empréstimo ativo.");
+    }
+
+    public Reserva? BuscarReservaAtiva(Membro membro, Livro livro)
+    {
+        foreach(Reserva reserva in reservas)
+        {
+            if(reserva.Membro == membro && reserva.Livro == livro && reserva.EstaAtiva)
+            {
+                return reserva;
+            }
+        }
+        return null;
+    }
+
+    public Reserva? ReservaAtivaMaisAntiga(Livro livro)
+    {
+        Reserva? maisAntiga = null;
+        foreach (Reserva reserva in reservas)
+        {
+            if (reserva.Livro == livro && reserva.EstaAtiva)
+            {
+                if (maisAntiga == null || reserva.DataReserva < maisAntiga.DataReserva)
+                {
+                    maisAntiga = reserva;
+                }
+            }
+        }
+        return maisAntiga;
+    }
+
+    public Emprestimo RegistrarEmprestimo(string matricula, string codigoPatrimonio, DateTime dataRetirada)
+    {
+        
+        Membro membro = BuscarMembro(matricula);
+        if (!membro.EhCadastroValido())
+        {
+            throw new MembroInvalidoException("O membro não possui cadastro válido");
+        } 
+        if(ContarEmprestimosAtivos(membro) >= membro.LimiteEmprestimos)
+        {
+            throw new LimiteEmprestimosException("O Limite de Empréstimos ja foi atingido");
+        }
+        Exemplar exemplar = BuscarExemplar(codigoPatrimonio);
+        if(exemplar.Disponibilidade == Disponibilidade.Emprestado)
+        {
+            throw new ExemplarIndisponivelException("Exemplar já emprestado");
+
+        } 
+        if(exemplar.EstadoConservacao != EstadoConservacao.Bom)
+        {
+            throw new ExemplarIndisponivelException("O exemplar está Danificado ou Indisponível e não pode ser emprestado até ser regularizado.");
+        }
+
+        
+        Emprestimo emprestimo = new Emprestimo(proximoCodigoEmprestimo++, exemplar, membro, dataRetirada);
+        
+        emprestimos.Add(emprestimo);
+
+        exemplar.MarcarEmprestado();
+       
+        Reserva? reserva = BuscarReservaAtiva(membro, exemplar.Livro);
+        if (reserva != null)
+        {
+            reserva.Atender();
+        }
+        
+        return emprestimo;
+    }
+
+    public Multa? RegistrarDevolucao(string codigoPatrimonio, DateTime dataDevolucao)
+    {
+        // --- VERIFICAÇÕES ---
+        Exemplar exemplar = BuscarExemplar(codigoPatrimonio);
+        Emprestimo emprestimo = LocalizarEmprestimoAtivo(exemplar);
+        if(dataDevolucao < emprestimo.DataRetirada)
+        {
+            throw new EntradaInvalidaException("A data de devolução não pode ser antes da data de retirada");
+        }
+
+        // --- ALTERAÇÕES ---
+        emprestimo.Encerrar(dataDevolucao);
+        exemplar.MarcarDisponivel();
+        int dias = emprestimo.CalcularDiasAtraso();
+        if (dias > 0) {
+            Multa multa = new Multa(proximoCodigoMulta++, emprestimo.Membro, emprestimo, dias);
+            multas.Add(multa);
+            return multa;
+        }
+        return null;
     }
 }
