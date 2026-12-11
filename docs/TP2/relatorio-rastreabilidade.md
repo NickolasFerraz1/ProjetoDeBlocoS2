@@ -16,7 +16,7 @@ Os diagramas estão em `docs/TP2/diagramas/` (PlantUML, com os `.puml` e os `.pn
 
 ## 2. Estrutura do código
 
-A solução tem dois projetos:
+A solução contém dois projetos:
 
 - **BibliotecaTP2.Dominio** (biblioteca de classes): entidades, enumerações, exceções e a fachada `Biblioteca`. Nunca imprime nada nem lê entrada.
 - **BibliotecaTP2.App** (console): `Program.cs` (dados de exemplo) e `Menu.cs`, que cuida da entrada e da saída.
