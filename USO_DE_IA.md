@@ -50,7 +50,7 @@ No TP2 mantive o mesmo modo de trabalho do TP1: a IA me dizia o que criar em cad
 
 - **Relatório de rastreabilidade.** Aqui mudei o modo de trabalho, de comum acordo com a IA: ela escreveu o rascunho completo, lendo os diagramas e o código do meu repositório no GitHub. Eu revisei, aprovei e fiz um ajuste de palavra. Cada divergência listada no relatório foi conferida pela IA contra o código e os diagramas.
 - **Linhas do diagrama de classes:** os métodos `IsbnJaExiste` e `CodigoPatrimonioJaExiste` foram passados prontos pela IA, e eu os inseri no `.puml`.
-- **Programa de teste temporário:** o `Program.cs` com as 164 verificações do domínio foi gerado pela IA. Eu o executei e usei os resultados para corrigir meu código. Ele não faz parte do projeto entregue, e a cópia está em `docs/TP2/testes/`.
+- **Programa de teste temporário:** o `Program.cs` com as 146 verificações do domínio foi gerado pela IA. Eu o executei e usei os resultados para corrigir meu código. Ele não faz parte do projeto entregue, e a cópia está em `docs/TP2/testes/`.
 - **Arquivos de apoio e entrega:** a IA redigiu o `FORA_DO_ESCOPO.md`, o texto do `README.md`, esta declaração (a partir do meu pedido), o roteiro de pontos de fala do vídeo e as mensagens de commit. A IA também montou o PDF final (capa, relatório e diagramas) por script. O vídeo é gravado e narrado por mim.
 
 ## Decisões minhas
