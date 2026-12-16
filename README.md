@@ -20,6 +20,10 @@ Sistema para gerenciar o acervo, os membros, os empréstimos, as reservas e as m
 
 **TP2: modelagem orientada a objetos e implementação.** Diagrama de classes, diagramas de sequência e de comunicação (UC03, UC07 e UC08) e relatório de rastreabilidade entre o modelo e o código. Implementação em C# com herança, polimorfismo, encapsulamento, exceções próprias e coleções, e um programa de console com menu para os perfis de Bibliotecário e Membro.
 
+## Vídeo de demonstração
+
+Vídeo do TP2 (até 5 minutos), com o programa em execução e a explicação de como o código implementa o modelo de classes: https://youtu.be/zO04i9PcLyE (o mesmo link está em link-yt.txt).
+
 ## Estrutura do repositório
 
 ```
@@ -40,6 +44,7 @@ src/
     ├── BibliotecaTP2.Dominio/      entidades, enumerações, exceções e a fachada Biblioteca
     └── BibliotecaTP2.App/          Program.cs (dados de exemplo) e Menu.cs
 USO_DE_IA.md                        declaração de uso de IA (TP1 e TP2)
+link-yt.txt                         link do vídeo do TP2
 ```
 
 ## Como executar (TP2)

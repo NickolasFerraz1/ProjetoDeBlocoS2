@@ -98,6 +98,6 @@ As telas de administração (cadastrar, atualizar e remover livro, exemplar e me
 
 ## 8. Como verifiquei
 
-- **Teste automatizado temporário.** Escrevi um `Program.cs` de teste que chamava a `Biblioteca` direto e comparava resultados. Ele foi crescendo a cada etapa e terminou com 164 verificações, todas aprovadas. Não é teste automatizado de verdade (ainda não vi testes em C#), e por isso não faz parte do projeto entregue. A cópia está em `docs/TP2/testes/`.
+- **Teste automatizado temporário.** Escrevi um `Program.cs` de teste que chamava a `Biblioteca` direto e comparava resultados. Ele foi crescendo a cada etapa e terminou com 146 verificações, todas aprovadas. Não é teste automatizado de verdade (ainda não vi testes em C#), e por isso não faz parte do projeto entregue. A cópia está em `docs/TP2/testes/`.
 - **Roteiro manual do Menu.** Rodei o programa e conferi, passo a passo, as mensagens esperadas: 9 passos no menu do Membro (consulta, disponibilidade e reserva), 11 passos mais 2 casos extras no UC07 e UC08 (inclusive multa junto com dano) e 4 blocos nas opções de consultas, multa, reservas e estado do exemplar. Todos bateram.
 - **Referência cruzada com os diagramas.** Antes de cada etapa, conferi com `Select-String` os métodos e a ordem das chamadas contra os `.puml`.
